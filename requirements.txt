@@ -1,0 +1,5 @@
+ the following python modules need to be installed for this code to run:
+
+pip install scikit-learn 
+pip install pandas
+# pip install numpy
