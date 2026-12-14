@@ -15,53 +15,61 @@ from sklearn.metrics import accuracy_score, classification_report
 # performance with appropriate metrics (accuracy, F1, etc.). 
 
 
+
+
+# This line loads the dataset inside of a csv file.
 df = pd.read_csv("Option 1-Training Dataset.csv")
+print(df['label'].value_counts().sort_index())
+# This function replaces contractions with the full words.
+def fixContractions(tweet):
+    tweet = tweet.replace("can t", "can not")
+    tweet = tweet.replace("won t", "will not")
+    tweet = tweet.replace("don t", "do not")
+    tweet = tweet.replace("didn t", "did not")
+    tweet = tweet.replace("couldn t", "could not")
+    return tweet
 
-# csv contains stuff like img src http and somethings word after
-# and rel boomark
-# pre process this
+cleaned_tweets2 = df['text'].apply(fixContractions)
 
+# this functions removes any unimportant left over html tags from the tweets.
+# this function did not improve the accuracy of the models so was not used for final version of model
 def clean_tweet(tweet):
     return re.sub(r'\bhttp\b|\bhref\b|\bwww\b|\bimg\b|\bsrc\b', '', tweet)
-
+# this line applies the function to remove the html tags from the dataset.
 cleaned_tweets = df['text'].apply(clean_tweet)
 
+# MAYBE DATA BALANCING HERE ADD LATER PROBABLY NOT
 
-# testing
-# 
-# 
-# Split dataset
+
+
+# this line contain the function that splits the data into different training and test sets.
 X_train, X_test, y_train, y_test = train_test_split(
-    cleaned_tweets,
+    df['text'],
     df['label'],
     test_size=0.125,
     random_state=20,
     stratify=df['label']
 )
 
-tfidf_vectorizer = TfidfVectorizer(max_features=20000, ngram_range=(1, 2))
+# the tfidf vectorizer is initialized. uses ngram range 1,1 as tests showed this was most accurate.
+tfidf_vectorizer = TfidfVectorizer(max_features=10000, ngram_range=(1, 1))
 
-
+# the training and the test data are converted into tfidf vectors
 X_train_tfidf = tfidf_vectorizer.fit_transform(X_train)
 X_test_tfidf = tfidf_vectorizer.transform(X_test)
 
+# the logistic regression model is initialized
 tfidf_model = LogisticRegression(random_state=20, max_iter=1000)
 
+# the logistic regression model is trained
 tfidf_model.fit(X_train_tfidf, y_train)
 
 
 
-
-# Evaluation of the model
-# 
-# 
-# the model predicts what the most likley emotion of each tweet is
+# the model is used to predict what the most likely emotion of each tweet is
 predictions = tfidf_model.predict(X_test_tfidf)
 
-
-
-# evaluating the model:
-# checking accuracy of model for test data
+# the accuracy score and f1 score of the logistic regression model are calculated then printed 
 test_accuracy = accuracy_score(y_test, predictions)
 f1_score = classification_report(y_test, predictions)
 print(f"Model accuracy for Logistic Regression with TfidfVectorizer: {test_accuracy:.4f}")
@@ -84,18 +92,37 @@ print(f"f1 score for Logistic Regression with TfidfVectorizer: {f1_score}")
 
 
 
+# COUNT VECTORIZER MODEL
+# the count vectorizer is initialized
+count_vectorizer = CountVectorizer(max_features=10000, ngram_range=(1, 1))
 
-# TESTING count vectorizer
-count_vectorizer = CountVectorizer(max_features=20000, ngram_range=(1, 2))
+# the training and the test data are converted into count vectors
 X_train_count = count_vectorizer.fit_transform(X_train)
 X_test_count = count_vectorizer.transform(X_test)
+
+# the Count Vectorizer model is initialized
 CVmodel = LogisticRegression(random_state=20, max_iter=1000)
+
+# the logistic regression model is trained
 CVmodel.fit(X_train_count, y_train)
 
+# the model is used to predict what the most likely emotion of each tweet is
 predictions2 = CVmodel.predict(X_test_count)
 
+# the accuracy score and f1 score of the logistic regression model are calculated then printed 
 test_accuracy2 = accuracy_score(y_test, predictions2)
 f1_score2 = classification_report(y_test, predictions2)
 print(f"Model accuracy for Logistic Regression with CountVectorizer: {test_accuracy2:.4f}")
 print(f"f1 score for Logistic Regression with CountVectorizer: {f1_score2}")
+
+
+
+# TEST SVM
+# TEST NAIVE BAYES
+# PROBABLY CREATE FUNCTION THAT GETS VECTORIZER AND CLASSIFIER TO AVOID DUPLICATION OF CODE
+
+
+
+
+
 
