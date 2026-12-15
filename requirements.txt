@@ -1,5 +1,11 @@
- the following python modules need to be installed for this code to run:
+Requirements
 
-pip install scikit-learn 
+ the following python packages need to be installed for this code to run:
+
+pandas
+scikit-learn
+
+these can be installed with the commands:
+
 pip install pandas
-# pip install numpy
+pip install scikit-learn 

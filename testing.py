@@ -2,8 +2,11 @@ import pandas as pd
 import re
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import SVC
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report
+
 
 # Assessment brief task description
 # Train a classifier (a machine learning model) that can automatically detect emotions in short
@@ -19,7 +22,7 @@ from sklearn.metrics import accuracy_score, classification_report
 
 # This line loads the dataset inside of a csv file.
 df = pd.read_csv("Option 1-Training Dataset.csv")
-print(df['label'].value_counts().sort_index())
+
 # This function replaces contractions with the full words.
 def fixContractions(tweet):
     tweet = tweet.replace("can t", "can not")
@@ -124,5 +127,28 @@ print(f"f1 score for Logistic Regression with CountVectorizer: {f1_score2}")
 
 
 
+# I use a function to train the model and vectorize the data as testing the other models and vectorizer types created a lot of duplicate code.
+def trainModel(vectorizer, classifier, X_train, y_train, X_test, y_test):
+    # the training and the test data are converted into tfidf vectors
+    X_train_vectorized = vectorizer.fit_transform(X_train)
+    X_test_vectorized = vectorizer.transform(X_test)
 
+    # the classifier model is trained with the vetorized training data
+    classifier.fit(X_train_vectorized, y_train)
 
+    # the model is used to predict what the most likely emotion of each tweet is
+    predictions = classifier.predict(X_test_vectorized)
+
+    # the accuracy score and f1 score of the logistic regression model are calculated
+    test_accuracy = accuracy_score(y_test, predictions)
+    f1_score = classification_report(y_test, predictions)
+
+    # the accuracy score and f1 score are printed
+    print(f"Model accuracy: {test_accuracy:.4f}")
+    print(f"f1 score: {f1_score}")
+
+print("tfidf vectorizer with logistic regression model:")
+trainModel(tfidf_vectorizer, tfidf_model, X_train, y_train, X_test, y_test)
+
+print("count vectorizer with logistic regression model:")
+trainModel(count_vectorizer, CVmodel, X_train, y_train, X_test, y_test)
